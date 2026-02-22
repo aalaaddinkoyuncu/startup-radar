@@ -1,0 +1,31 @@
+name: Günlük Startup Radar
+
+on:
+  schedule:
+    - cron: '0 6 * * *'  # Her gün sabah 09:00 Türkiye saati (UTC+3)
+  workflow_dispatch:       # Manuel çalıştırma için
+
+jobs:
+  startup-radar:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Kodu çek
+        uses: actions/checkout@v4
+      
+      - name: Python kur
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      
+      - name: Kütüphaneleri yükle
+        run: pip install requests
+      
+      - name: Startup Radar çalıştır
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PRODUCTHUNT_TOKEN: ${{ secrets.PRODUCTHUNT_TOKEN }}
+          MAIL_ADDRESS: ${{ secrets.MAIL_ADDRESS }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          TO_ADDRESS: ${{ secrets.TO_ADDRESS }}
+        run: python main.py
